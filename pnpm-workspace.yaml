@@ -3,6 +3,8 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: false
+minimumReleaseAgeExclude:
+  - rehype-code-group@2.0.1
 
 # Termux 常见的 pnpm 小版本差异不应阻止博客助手启动。
 pmOnFail: ignore
