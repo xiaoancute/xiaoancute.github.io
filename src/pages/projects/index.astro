@@ -12,7 +12,23 @@ import {
 	PROJECT_STATUS_KEYS,
 } from "@/utils/projects-utils";
 import { getFileDirFromPath, removeFileExtension } from "@/utils/url-utils";
+import githubRepos from "@/constants/github-projects.json";
 import "@/styles/pages/card-grid.css";
+
+// GitHub 联动仓库的条目结构（由 scripts/fetch-github-projects.ts 生成）
+interface GithubProjectEntry {
+	id: string;
+	title: string;
+	description: string;
+	image: string;
+	basePath: string;
+	tags: string[];
+	published: string;
+	link: { label: string; icon: string; value: string }[];
+	status: string;
+	stars: number;
+	externalUrl: string;
+}
 
 // 检查页面是否启用
 if (!siteConfig.pages.projects) {
@@ -22,8 +38,23 @@ if (!siteConfig.pages.projects) {
 const title = i18n(I18nKey.projects);
 const description = i18n(I18nKey.projectsDescription);
 
+// 项目卡片的统一数据结构（本地收录 + GitHub 联动）
+interface ProjectMeta {
+	id: string;
+	title: string;
+	description: string;
+	image: string;
+	basePath: string;
+	tags: string[];
+	published: Date | string;
+	link: { label: string; icon: string; value: string }[];
+	status: string;
+	stars?: number;
+	externalUrl?: string;
+}
+
 const projects = await getSortedProjects();
-const projectMeta = projects.map((p) => ({
+const projectMeta: ProjectMeta[] = projects.map((p) => ({
 	id: removeFileExtension(p.id),
 	title: p.data.title,
 	description: p.data.description,
@@ -34,6 +65,22 @@ const projectMeta = projects.map((p) => ({
 	link: p.data.link,
 	status: p.data.status,
 }));
+
+// GitHub 联动：手动收录的项目排在前面，其余按 star 数排序
+const githubMeta: ProjectMeta[] = (githubRepos as GithubProjectEntry[]).map((r) => ({
+	id: r.id,
+	title: r.title,
+	description: r.description,
+	image: r.image,
+	basePath: r.basePath,
+	tags: r.tags,
+	published: r.published,
+	link: r.link,
+	status: r.status,
+	stars: r.stars,
+	externalUrl: r.externalUrl,
+}));
+const allProjectMeta: ProjectMeta[] = [...projectMeta, ...githubMeta];
 
 // 筛选：显示全部已知状态（带图标）
 const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
@@ -57,7 +104,7 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 			</div>
 			<div class="page-count" aria-label={title}>
 				<Icon name="material-symbols:rocket-launch" />
-				<strong>{projectMeta.length}</strong>
+				<strong>{allProjectMeta.length}</strong>
 				<span>{title}</span>
 			</div>
 		<!-- 搜索 + 状态筛选（标题面板内，整行；搜索与筛选分两行） -->
@@ -96,9 +143,9 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 		</header>
 
 		<!-- 内容面板：项目卡片网格 -->
-		{projectMeta.length > 0 ? (
+		{allProjectMeta.length > 0 ? (
 			<div class="card-grid" style="--card-grid-min-width: 320px">
-				{projectMeta.map((p) => (
+				{allProjectMeta.map((p) => (
 					<ProjectCard
 						id={p.id}
 						title={p.title}
@@ -109,6 +156,8 @@ const statusFilters = PROJECT_STATUS_KEYS.map((key) => {
 						published={p.published}
 						link={p.link}
 						status={p.status}
+						stars={p.stars}
+						externalUrl={p.externalUrl}
 					/>
 				))}
 			</div>

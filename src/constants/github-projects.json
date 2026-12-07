@@ -1,0 +1,59 @@
+[
+	{
+		"id": "voxy-neoforge",
+		"title": "voxy-neoforge",
+		"description": "NeoForge 1.21.1 port of Voxy",
+		"image": "",
+		"basePath": "",
+		"tags": [],
+		"published": "2026-06-29",
+		"link": [
+			{
+				"label": "GitHub",
+				"icon": "fa7-brands:github",
+				"value": "https://github.com/xiaoancute/voxy-neoforge"
+			}
+		],
+		"status": "developing",
+		"stars": 20,
+		"externalUrl": "https://github.com/xiaoancute/voxy-neoforge"
+	},
+	{
+		"id": "fxxk_tg_ads",
+		"title": "fxxk_tg_ads",
+		"description": "Telegram filter keywords for blocking ads",
+		"image": "",
+		"basePath": "",
+		"tags": [],
+		"published": "2026-05-21",
+		"link": [
+			{
+				"label": "GitHub",
+				"icon": "fa7-brands:github",
+				"value": "https://github.com/xiaoancute/fxxk_tg_ads"
+			}
+		],
+		"status": "published",
+		"stars": 2,
+		"externalUrl": "https://github.com/xiaoancute/fxxk_tg_ads"
+	},
+	{
+		"id": "laoxiang",
+		"title": "laoxiang",
+		"description": "NeoForge server-side Minecraft mod that displays player IP locations above heads.",
+		"image": "",
+		"basePath": "",
+		"tags": [],
+		"published": "2026-06-22",
+		"link": [
+			{
+				"label": "GitHub",
+				"icon": "fa7-brands:github",
+				"value": "https://github.com/xiaoancute/laoxiang"
+			}
+		],
+		"status": "published",
+		"stars": 1,
+		"externalUrl": "https://github.com/xiaoancute/laoxiang"
+	}
+]

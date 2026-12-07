@@ -4,12 +4,19 @@ on:
   push:
     branches: [ master ]
   workflow_dispatch:
+  # 每周一 20:17 UTC（北京时间周二凌晨 4:17）自动重建，刷新项目页的 GitHub 数据
+  schedule:
+    - cron: "17 20 * * 1"
 
 # Pages 部署需要的权限
 permissions:
   contents: read
   pages: write
   id-token: write
+
+env:
+  # 供 scripts/fetch-github-projects.ts 使用，提升 API 限额
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 # 确保只有一个部署任务同时运行
 concurrency:
