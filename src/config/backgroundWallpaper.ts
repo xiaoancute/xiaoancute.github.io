@@ -37,12 +37,25 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	 */
 	src: {
 		// 桌面背景图片（支持单张或多张随机）
-		// desktop: "assets/images/DesktopWallpaper/d1.avif",
-		// t.alcy.cc/ys：原画/唯美系列，场景插画为主
-		desktop: "https://t.alcy.cc/ys",
+		// 本地图库：wallhaven 动漫风景精选（原神/流萤已排除），本地文件构建时自动优化
+		// 备用：随机图 API，如 desktop: "https://t.alcy.cc/ys"
+		desktop: [
+			"assets/images/DesktopWallpaper/wp1.jpg",
+			"assets/images/DesktopWallpaper/wp2.jpg",
+			"assets/images/DesktopWallpaper/wp3.jpg",
+			"assets/images/DesktopWallpaper/wp4.jpg",
+			"assets/images/DesktopWallpaper/wp5.jpg",
+			"assets/images/DesktopWallpaper/wp6.jpg",
+		],
 		// 移动背景图片（支持单张或多张随机）
-		// mobile: "assets/images/MobileWallpaper/m1.avif",
-		mobile: "https://t.alcy.cc/mp",
+		mobile: [
+			"assets/images/MobileWallpaper/mwp1.jpg",
+			"assets/images/MobileWallpaper/mwp2.jpg",
+			"assets/images/MobileWallpaper/mwp3.jpg",
+			"assets/images/MobileWallpaper/mwp4.jpg",
+			"assets/images/MobileWallpaper/mwp5.jpg",
+			"assets/images/MobileWallpaper/mwp6.jpg",
+		],
 		// 背景视频播放地址
 		// 支持单个视频路径（字符串）或多个视频循环（数组，参考上面壁纸配置）
 		// 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
