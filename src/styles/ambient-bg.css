@@ -1,0 +1,32 @@
+/* ===== 环境光背景（本地定制，独立文件） =====
+   不用任何图片：几团柔和的大色斑 + 细噪点直接画在页面底色上，
+   卡片和正文浮在上面。零网络请求，性能开销可以忽略。 */
+
+html {
+	background-image:
+		radial-gradient(52% 42% at 14% 16%, rgba(110, 152, 255, 0.5), transparent 72%),
+		radial-gradient(44% 36% at 86% 8%, rgba(172, 136, 255, 0.42), transparent 74%),
+		radial-gradient(54% 44% at 76% 82%, rgba(255, 158, 196, 0.36), transparent 76%),
+		radial-gradient(56% 48% at 8% 88%, rgba(126, 208, 228, 0.4), transparent 78%);
+	background-attachment: fixed;
+}
+
+html.dark {
+	background-image:
+		radial-gradient(52% 42% at 14% 16%, rgba(56, 88, 196, 0.5), transparent 72%),
+		radial-gradient(44% 36% at 86% 8%, rgba(96, 66, 192, 0.44), transparent 74%),
+		radial-gradient(54% 44% at 76% 82%, rgba(172, 74, 118, 0.34), transparent 76%),
+		radial-gradient(56% 48% at 8% 88%, rgba(30, 110, 132, 0.4), transparent 78%);
+}
+
+/* 细噪点：0.04 透明度的黑点，亮暗通用，防止大面积渐变出现色带 */
+html::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 系统开「减少动态效果」时浏览器本来就不会有动画，这里无需额外处理 */
