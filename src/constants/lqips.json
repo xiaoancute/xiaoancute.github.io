@@ -42,5 +42,17 @@
   "src:assets/images/DesktopWallpaper/d1.avif": "8b9bb59ba6bae7d7dd",
   "public:assets/images/sponsor/wechat.png": "d5d5d5dad9d7dbd8cf",
   "public:assets/images/sponsor/alipay.png": "8ebbde91bedf93c0e0",
-  "public:assets/images/ad/ad1.webp": "a1b8b68a8e918c8f93"
+  "public:assets/images/ad/ad1.webp": "a1b8b68a8e918c8f93",
+  "src:assets/images/MobileWallpaper/mwp6.jpg": "d2c7aad2c09d9fa18a",
+  "src:assets/images/MobileWallpaper/mwp5.jpg": "acbec5a6b9c2a1a19a",
+  "src:assets/images/MobileWallpaper/mwp4.jpg": "b4aae0dda0da966da1",
+  "src:assets/images/MobileWallpaper/mwp3.jpg": "7b95a283999fa69551",
+  "src:assets/images/MobileWallpaper/mwp2.jpg": "96a8a97fa79e406e58",
+  "src:assets/images/MobileWallpaper/mwp1.jpg": "36547e3c547e5b6684",
+  "src:assets/images/DesktopWallpaper/wp6.jpg": "cbccb8cec4a9939788",
+  "src:assets/images/DesktopWallpaper/wp5.jpg": "acbdc491a2a692948f",
+  "src:assets/images/DesktopWallpaper/wp4.jpg": "87a4d8c391c77c6290",
+  "src:assets/images/DesktopWallpaper/wp3.jpg": "7d969f8c9c9a9b9054",
+  "src:assets/images/DesktopWallpaper/wp2.jpg": "899e9b56816e345f4a",
+  "src:assets/images/DesktopWallpaper/wp1.jpg": "365883354b73536686"
 }
