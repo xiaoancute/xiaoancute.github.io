@@ -27,6 +27,20 @@ const sortedProvinces = [...provinces].sort((a, b) =>
 	latestDate(b.trips).localeCompare(latestDate(a.trips)),
 );
 
+// 构建期校验：省名必须与地图数据完全一致，写错直接让构建失败
+const mapNames = new Set(
+	[...chinaSvg.matchAll(/data-name="([^"]+)"/g)].map((m) => m[1]),
+);
+const unknown = provinces
+	.map((p) => p.name)
+	.filter((name) => !mapNames.has(name));
+if (unknown.length > 0) {
+	throw new Error(
+		`footprintConfig.ts 里的省名和地图数据对不上：${unknown.join("、")}。` +
+			"请使用完整名称，例如「浙江省」「广西壮族自治区」「新疆维吾尔自治区」。",
+	);
+}
+
 const byName = new Map(provinces.map((p) => [p.name, p]));
 const maxVisits = Math.max(1, ...provinces.map((p) => Math.max(1, p.trips.length)));
 
@@ -179,6 +193,8 @@ const mapSvg = chinaSvg.replace(
 	}
 
 	.footprint-map :global(.prov.is-visited) {
+		/* 老浏览器不支持 color-mix 时退回单色 */
+		fill: var(--prov-from);
 		fill: color-mix(
 			in oklab,
 			var(--prov-from),
