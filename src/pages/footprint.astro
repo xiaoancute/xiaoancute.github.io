@@ -54,7 +54,7 @@ const mapSvg = chinaSvg.replace(
 ---
 
 <MainGridLayout title={title} description={description}>
-	<section class="page-shell">
+	<section class="page-shell flex flex-col gap-4">
 		<header class="card-base page-header">
 			<div class="page-heading">
 				<div class="page-icon" aria-hidden="true">
@@ -106,7 +106,7 @@ const mapSvg = chinaSvg.replace(
 			</div>
 		)}
 
-		<div class="card-base p-2 sm:p-4">
+		<div class="card-base p-3 sm:p-4">
 			<div class="footprint-map" set:html={mapSvg} />
 		</div>
 
@@ -147,6 +147,11 @@ const mapSvg = chinaSvg.replace(
 </MainGridLayout>
 
 <style>
+	/* 页头自带 margin-bottom，和父级 gap 会叠加，这里归零统一由 gap 控制 */
+	.page-header {
+		margin-bottom: 0;
+	}
+
 	.footprint-map {
 		--prov-bg: #eef2f9;
 		--prov-line: #d3dbeb;
