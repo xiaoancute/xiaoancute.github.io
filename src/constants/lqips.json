@@ -54,5 +54,11 @@
   "src:assets/images/DesktopWallpaper/wp4.jpg": "87a4d8c391c77c6290",
   "src:assets/images/DesktopWallpaper/wp3.jpg": "7d969f8c9c9a9b9054",
   "src:assets/images/DesktopWallpaper/wp2.jpg": "899e9b56816e345f4a",
-  "src:assets/images/DesktopWallpaper/wp1.jpg": "365883354b73536686"
+  "src:assets/images/DesktopWallpaper/wp1.jpg": "365883354b73536686",
+  "src:content/posts/bf4-linux-bot/images/manager.png": "1a1e25171b20161b21",
+  "src:content/posts/bf4-linux-bot/images/launcher.png": "c8d8f2f2f4f6f5f5f4",
+  "src:content/posts/bf4-linux-bot/images/killed-by-bot.png": "4c4546675d5d4a494b",
+  "src:content/posts/bf4-linux-bot/images/ingame.png": "7984866e7574707a7a",
+  "src:content/posts/bf4-linux-bot/images/bots.png": "151718171a1e10161a",
+  "src:content/posts/bf4-linux-bot/images/black-loading.png": "000000000000000000"
 }

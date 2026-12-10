@@ -1,0 +1,235 @@
+---
+import { Icon } from "astro-icon/components";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { footprintConfig } from "@/config/footprintConfig";
+import "@/styles/pages/common.css";
+
+const { title, description, provinces } = footprintConfig;
+
+const hasData = provinces.length > 0;
+const tripCount = provinces.reduce((sum, p) => sum + p.trips.length, 0);
+const citySet = new Set(
+	provinces.flatMap((p) =>
+		p.trips.map((t) => t.city).filter((c): c is string => Boolean(c)),
+	),
+);
+const cityCount = citySet.size;
+
+const latestDate = (trips: { date: string }[]) =>
+	trips.map((t) => t.date).sort().slice(-1)[0] ?? "";
+
+const sortedProvinces = [...provinces].sort((a, b) =>
+	latestDate(b.trips).localeCompare(latestDate(a.trips)),
+);
+
+const mapData = provinces.map((p) => ({
+	name: p.name,
+	value: p.trips.length,
+	trips: p.trips,
+}));
+---
+
+<MainGridLayout title={title} description={description}>
+	<section class="page-shell">
+		<header class="card-base page-header">
+			<div class="page-heading">
+				<div class="page-icon" aria-hidden="true">
+					<Icon name="material-symbols:travel-explore" />
+				</div>
+				<div>
+					<h2>{title}</h2>
+					{description && <p>{description}</p>}
+				</div>
+			</div>
+			<div class="page-count" aria-label={title}>
+				<Icon name="material-symbols:location-on" />
+				<strong>{provinces.length}</strong>
+				<span>个省级行政区</span>
+			</div>
+		</header>
+
+		{hasData ? (
+			<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+				<div class="card-base p-4 flex items-center gap-3">
+					<Icon name="material-symbols:map" class="text-2xl text-(--primary)" />
+					<div>
+						<div class="text-xl font-bold">{provinces.length}</div>
+						<div class="text-sm text-neutral-500">走过的地方</div>
+					</div>
+				</div>
+				<div class="card-base p-4 flex items-center gap-3">
+					<Icon name="material-symbols:apartment" class="text-2xl text-(--primary)" />
+					<div>
+						<div class="text-xl font-bold">{cityCount}</div>
+						<div class="text-sm text-neutral-500">座城市</div>
+					</div>
+				</div>
+				<div class="card-base p-4 flex items-center gap-3">
+					<Icon name="material-symbols:hiking" class="text-2xl text-(--primary)" />
+					<div>
+						<div class="text-xl font-bold">{tripCount}</div>
+						<div class="text-sm text-neutral-500">段旅程</div>
+					</div>
+				</div>
+			</div>
+		) : (
+			<div class="card-base p-6 text-center text-neutral-500 dark:text-neutral-400">
+				<p class="text-lg mb-1">还没有足迹记录</p>
+				<p class="text-sm">
+					编辑 <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">src/config/footprintConfig.ts</code>
+					添加去过的地方，地图会自动点亮。
+				</p>
+			</div>
+		)}
+
+		<div class="card-base p-2 sm:p-4">
+			<div id="footprint-map" class="w-full" style="height: 520px;"></div>
+		</div>
+
+		{hasData && (
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				{sortedProvinces.map((p) => (
+					<div class="card-base p-4">
+						<div class="flex items-center justify-between mb-2">
+							<h3 class="font-bold text-lg">{p.name}</h3>
+							<span class="text-xs text-neutral-500">
+								{p.trips.length} 次
+							</span>
+						</div>
+						<ul class="space-y-2">
+							{p.trips
+								.slice()
+								.sort((a, b) => b.date.localeCompare(a.date))
+								.map((t) => (
+									<li class="flex gap-3 text-sm">
+										<span class="text-neutral-400 tabular-nums shrink-0">
+											{t.date}
+										</span>
+										<span class="text-neutral-700 dark:text-neutral-300">
+											{t.city ? t.city + " · " : ""}
+											{t.note || ""}
+										</span>
+									</li>
+								))}
+						</ul>
+					</div>
+				))}
+			</div>
+		)}
+	</section>
+
+	<script type="application/json" id="footprint-data" set:html={JSON.stringify(mapData)} />
+
+	<script>
+		import * as echarts from "echarts/core";
+		import { MapChart } from "echarts/charts";
+		import { TooltipComponent } from "echarts/components";
+		import { CanvasRenderer } from "echarts/renderers";
+
+		echarts.use([MapChart, TooltipComponent, CanvasRenderer]);
+
+		interface Trip {
+			date: string;
+			city?: string;
+			note?: string;
+		}
+		interface Entry {
+			name: string;
+			value: number;
+			trips: Trip[];
+		}
+
+		const el = document.getElementById("footprint-map");
+		const dataEl = document.getElementById("footprint-data");
+		if (el && dataEl && !el.dataset.mounted) {
+			el.dataset.mounted = "1";
+			const raw: Entry[] = JSON.parse(dataEl.textContent || "[]");
+			const byName = new Map(raw.map((d) => [d.name, d]));
+
+			const chart = echarts.init(el, undefined, { renderer: "canvas" });
+
+			const isDark = () =>
+				document.documentElement.classList.contains("dark");
+
+			const buildOption = (): echarts.EChartsCoreOption => {
+				const dark = isDark();
+				return {
+					tooltip: {
+						trigger: "item",
+						borderWidth: 0,
+						backgroundColor: dark ? "#2a3143" : "#ffffff",
+						textStyle: { color: dark ? "#e6e8ef" : "#1f2430" },
+						formatter: (p: { name: string }) => {
+							const d = byName.get(p.name);
+							if (!d) return p.name + "：还没去过";
+							const lines = d.trips
+								.slice()
+								.sort((a, b) => b.date.localeCompare(a.date))
+								.map((t) => t.date + (t.city ? " · " + t.city : ""));
+							return p.name + "（" + d.trips.length + " 次）<br/>" + lines.join("<br/>");
+						},
+					},
+					// 逐项着色（visualMap 在隐藏状态下对 map 系列不生效，直接给 itemStyle）
+					// 颜色随到访次数在深浅之间插值
+					series: [
+						{
+							type: "map",
+							map: "china",
+							roam: false,
+							zoom: 1.15,
+							layoutCenter: ["50%", "52%"],
+							layoutSize: "118%",
+							label: { show: false },
+							itemStyle: {
+								areaColor: dark ? "#242b3d" : "#eef2f9",
+								borderColor: dark ? "#3a4257" : "#d3dbeb",
+								borderWidth: 0.8,
+							},
+							emphasis: {
+								label: {
+									show: true,
+									color: "#fff",
+									fontSize: 11,
+								},
+								itemStyle: { areaColor: dark ? "#5b78c9" : "#6f8bff" },
+							},
+							data: raw.map((d) => {
+								const maxV = Math.max(1, ...raw.map((x) => x.value));
+								const t = maxV === 1 ? 1 : (d.value - 1) / (maxV - 1);
+								const from = dark ? [61, 91, 168] : [168, 191, 252];
+								const to = dark ? [125, 155, 255] : [75, 107, 255];
+								const rgb = from
+									.map((v, i) => Math.round(v + (to[i] - v) * t))
+									.join(",");
+								return {
+									name: d.name,
+									value: d.value,
+									itemStyle: { areaColor: "rgb(" + rgb + ")" },
+								};
+							}),
+						},
+					],
+				};
+			};
+
+			fetch((import.meta.env.BASE_URL || "/") + "maps/china.json")
+				.then((r) => r.json())
+				.then((geo) => {
+					echarts.registerMap("china", geo);
+					chart.setOption(buildOption());
+
+					new MutationObserver(() => chart.setOption(buildOption()))
+						.observe(document.documentElement, {
+							attributes: true,
+							attributeFilter: ["class"],
+						});
+
+					window.addEventListener("resize", () => chart.resize());
+				})
+				.catch(() => {
+					el.innerHTML =
+						'<div class="flex h-full items-center justify-center text-sm text-neutral-400">地图数据加载失败</div>';
+				});
+		}
+	</script>
+</MainGridLayout>

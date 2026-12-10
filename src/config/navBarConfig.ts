@@ -4,6 +4,7 @@ import {
 	type NavBarSearchConfig,
 	NavBarSearchMethod,
 } from "../types/navBarConfig";
+import { footprintConfig } from "./footprintConfig";
 
 // ============================================================================
 // 导航栏配置 - 根据顺序动态生成导航栏链接
@@ -58,6 +59,17 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 			// 项目
 			LinkPresets.Projects,
+
+			// 足迹地图
+			...(footprintConfig.enable
+				? [
+						{
+							name: "足迹",
+							url: "/footprint/",
+							icon: "material-symbols:travel-explore",
+						},
+					]
+				: []),
 
 			// 相册
 			LinkPresets.Gallery,
