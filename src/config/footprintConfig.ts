@@ -31,5 +31,9 @@ export const footprintConfig: FootprintConfig = {
 	description: "走过的地方",
 
 	// 省份列表（为空时页面显示引导文案）
-	provinces: [],
+	provinces: [
+		{ name: "浙江省", trips: [] },
+		{ name: "广东省", trips: [] },
+		{ name: "江西省", trips: [] },
+	],
 };

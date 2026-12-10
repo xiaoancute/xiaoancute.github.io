@@ -7,7 +7,11 @@ import "@/styles/pages/common.css";
 const { title, description, provinces } = footprintConfig;
 
 const hasData = provinces.length > 0;
-const tripCount = provinces.reduce((sum, p) => sum + p.trips.length, 0);
+// 只登记了省份、没写具体行程时，也算一次到访
+const tripCount = provinces.reduce(
+	(sum, p) => sum + Math.max(1, p.trips.length),
+	0,
+);
 const citySet = new Set(
 	provinces.flatMap((p) =>
 		p.trips.map((t) => t.city).filter((c): c is string => Boolean(c)),
@@ -24,7 +28,7 @@ const sortedProvinces = [...provinces].sort((a, b) =>
 
 const mapData = provinces.map((p) => ({
 	name: p.name,
-	value: p.trips.length,
+	value: Math.max(1, p.trips.length),
 	trips: p.trips,
 }));
 ---
@@ -93,9 +97,12 @@ const mapData = provinces.map((p) => ({
 						<div class="flex items-center justify-between mb-2">
 							<h3 class="font-bold text-lg">{p.name}</h3>
 							<span class="text-xs text-neutral-500">
-								{p.trips.length} 次
+								{p.trips.length > 0 ? p.trips.length + " 次" : "已打卡"}
 							</span>
 						</div>
+						{p.trips.length === 0 && (
+							<p class="text-sm text-neutral-400">已打卡，还没写记录</p>
+						)}
 						<ul class="space-y-2">
 							{p.trips
 								.slice()
