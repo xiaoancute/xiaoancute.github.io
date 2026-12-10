@@ -32,8 +32,8 @@ export const footprintConfig: FootprintConfig = {
 
 	// 省份列表（为空时页面显示引导文案）
 	provinces: [
-		{ name: "浙江省", trips: [] },
-		{ name: "广东省", trips: [] },
-		{ name: "江西省", trips: [] },
+		{ name: "浙江省", trips: [{ city: "义乌" }] },
+		{ name: "广东省", trips: [{ city: "广州" }] },
+		{ name: "江西省", trips: [{ city: "赣州" }] },
 	],
 };

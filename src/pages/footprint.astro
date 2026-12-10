@@ -20,8 +20,8 @@ const citySet = new Set(
 );
 const cityCount = citySet.size;
 
-const latestDate = (trips: { date: string }[]) =>
-	trips.map((t) => t.date).sort().slice(-1)[0] ?? "";
+const latestDate = (trips: { date?: string }[]) =>
+	trips.map((t) => t.date ?? "").sort().slice(-1)[0] ?? "";
 
 const sortedProvinces = [...provinces].sort((a, b) =>
 	latestDate(b.trips).localeCompare(latestDate(a.trips)),
@@ -52,12 +52,13 @@ const mapSvg = chinaSvg.replace(
 		if (!p) return full;
 		const visits = Math.max(1, p.trips.length);
 		const level = maxVisits === 1 ? 1 : (visits - 1) / (maxVisits - 1);
-		const trips = [...p.trips].sort((a, b) => b.date.localeCompare(a.date));
+		const trips = [...p.trips].sort((a, b) =>
+			(b.date ?? "").localeCompare(a.date ?? ""),
+		);
 		const detail = trips.length
 			? trips
-					.map(
-						(t) =>
-							`${t.date}${t.city ? " · " + t.city : ""}${t.note ? " · " + t.note : ""}`,
+					.map((t) =>
+						[t.date, t.city, t.note].filter(Boolean).join(" · "),
 					)
 					.join("\n")
 			: "已打卡";
@@ -140,15 +141,16 @@ const mapSvg = chinaSvg.replace(
 						<ul class="space-y-2">
 							{p.trips
 								.slice()
-								.sort((a, b) => b.date.localeCompare(a.date))
+								.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
 								.map((t) => (
 									<li class="flex gap-3 text-sm">
-										<span class="text-neutral-400 tabular-nums shrink-0">
-											{t.date}
-										</span>
+										{t.date && (
+											<span class="text-neutral-400 tabular-nums shrink-0">
+												{t.date}
+											</span>
+										)}
 										<span class="text-neutral-700 dark:text-neutral-300">
-											{t.city ? t.city + " · " : ""}
-											{t.note || ""}
+											{[t.city, t.note].filter(Boolean).join(" · ")}
 										</span>
 									</li>
 								))}
