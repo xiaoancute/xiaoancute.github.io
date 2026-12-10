@@ -194,8 +194,10 @@ const mapSvg = chinaSvg.replace(
 	}
 
 	@media (max-width: 768px) {
+		/* 手机上按地图比例占位，避免大片空白 */
 		.footprint-map {
-			height: 360px;
+			height: auto;
+			aspect-ratio: 65.61 / 39.46;
 		}
 	}
 </style>
