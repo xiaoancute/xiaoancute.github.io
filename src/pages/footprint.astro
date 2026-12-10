@@ -2,12 +2,13 @@
 import { Icon } from "astro-icon/components";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { footprintConfig } from "@/config/footprintConfig";
+import chinaSvg from "@/assets/maps/china.svg?raw";
 import "@/styles/pages/common.css";
 
 const { title, description, provinces } = footprintConfig;
 
 const hasData = provinces.length > 0;
-// 只登记了省份、没写具体行程时，也算一次到访
+// 只登记省份、没写具体行程时，也算一次到访
 const tripCount = provinces.reduce(
 	(sum, p) => sum + Math.max(1, p.trips.length),
 	0,
@@ -26,11 +27,30 @@ const sortedProvinces = [...provinces].sort((a, b) =>
 	latestDate(b.trips).localeCompare(latestDate(a.trips)),
 );
 
-const mapData = provinces.map((p) => ({
-	name: p.name,
-	value: Math.max(1, p.trips.length),
-	trips: p.trips,
-}));
+const byName = new Map(provinces.map((p) => [p.name, p]));
+const maxVisits = Math.max(1, ...provinces.map((p) => Math.max(1, p.trips.length)));
+
+// 把到访省份标记进静态 SVG（构建时完成，运行时零脚本）
+const mapSvg = chinaSvg.replace(
+	/<path class="prov" data-name="([^"]+)"([^>]*)><title>([^<]*)<\/title><\/path>/g,
+	(full, name: string, rest: string, fallback: string) => {
+		const p = byName.get(name);
+		if (!p) return full;
+		const visits = Math.max(1, p.trips.length);
+		const level = maxVisits === 1 ? 1 : (visits - 1) / (maxVisits - 1);
+		const trips = [...p.trips].sort((a, b) => b.date.localeCompare(a.date));
+		const detail = trips.length
+			? trips
+					.map(
+						(t) =>
+							`${t.date}${t.city ? " · " + t.city : ""}${t.note ? " · " + t.note : ""}`,
+					)
+					.join("\n")
+			: "已打卡";
+		const tip = `${name}（${visits} 次）\n${detail}`;
+		return `<path class="prov is-visited" data-name="${name}"${rest} style="--lv:${level.toFixed(2)}"><title>${tip}</title></path>`;
+	},
+);
 ---
 
 <MainGridLayout title={title} description={description}>
@@ -87,7 +107,7 @@ const mapData = provinces.map((p) => ({
 		)}
 
 		<div class="card-base p-2 sm:p-4">
-			<div id="footprint-map" class="w-full" style="height: 520px;"></div>
+			<div class="footprint-map" set:html={mapSvg} />
 		</div>
 
 		{hasData && (
@@ -124,119 +144,58 @@ const mapData = provinces.map((p) => ({
 			</div>
 		)}
 	</section>
-
-	<script type="application/json" id="footprint-data" set:html={JSON.stringify(mapData)} />
-
-	<script>
-		import * as echarts from "echarts/core";
-		import { MapChart } from "echarts/charts";
-		import { TooltipComponent } from "echarts/components";
-		import { CanvasRenderer } from "echarts/renderers";
-
-		echarts.use([MapChart, TooltipComponent, CanvasRenderer]);
-
-		interface Trip {
-			date: string;
-			city?: string;
-			note?: string;
-		}
-		interface Entry {
-			name: string;
-			value: number;
-			trips: Trip[];
-		}
-
-		const el = document.getElementById("footprint-map");
-		const dataEl = document.getElementById("footprint-data");
-		if (el && dataEl && !el.dataset.mounted) {
-			el.dataset.mounted = "1";
-			const raw: Entry[] = JSON.parse(dataEl.textContent || "[]");
-			const byName = new Map(raw.map((d) => [d.name, d]));
-
-			const chart = echarts.init(el, undefined, { renderer: "canvas" });
-
-			const isDark = () =>
-				document.documentElement.classList.contains("dark");
-
-			const buildOption = (): echarts.EChartsCoreOption => {
-				const dark = isDark();
-				return {
-					tooltip: {
-						trigger: "item",
-						borderWidth: 0,
-						backgroundColor: dark ? "#2a3143" : "#ffffff",
-						textStyle: { color: dark ? "#e6e8ef" : "#1f2430" },
-						formatter: (p: { name: string }) => {
-							const d = byName.get(p.name);
-							if (!d) return p.name + "：还没去过";
-							const lines = d.trips
-								.slice()
-								.sort((a, b) => b.date.localeCompare(a.date))
-								.map((t) => t.date + (t.city ? " · " + t.city : ""));
-							return p.name + "（" + d.trips.length + " 次）<br/>" + lines.join("<br/>");
-						},
-					},
-					// 逐项着色（visualMap 在隐藏状态下对 map 系列不生效，直接给 itemStyle）
-					// 颜色随到访次数在深浅之间插值
-					series: [
-						{
-							type: "map",
-							map: "china",
-							roam: false,
-							zoom: 1.15,
-							layoutCenter: ["50%", "52%"],
-							layoutSize: "118%",
-							label: { show: false },
-							itemStyle: {
-								areaColor: dark ? "#242b3d" : "#eef2f9",
-								borderColor: dark ? "#3a4257" : "#d3dbeb",
-								borderWidth: 0.8,
-							},
-							emphasis: {
-								label: {
-									show: true,
-									color: "#fff",
-									fontSize: 11,
-								},
-								itemStyle: { areaColor: dark ? "#5b78c9" : "#6f8bff" },
-							},
-							data: raw.map((d) => {
-								const maxV = Math.max(1, ...raw.map((x) => x.value));
-								const t = maxV === 1 ? 1 : (d.value - 1) / (maxV - 1);
-								const from = dark ? [61, 91, 168] : [168, 191, 252];
-								const to = dark ? [125, 155, 255] : [75, 107, 255];
-								const rgb = from
-									.map((v, i) => Math.round(v + (to[i] - v) * t))
-									.join(",");
-								return {
-									name: d.name,
-									value: d.value,
-									itemStyle: { areaColor: "rgb(" + rgb + ")" },
-								};
-							}),
-						},
-					],
-				};
-			};
-
-			fetch((import.meta.env.BASE_URL || "/") + "maps/china.json")
-				.then((r) => r.json())
-				.then((geo) => {
-					echarts.registerMap("china", geo);
-					chart.setOption(buildOption());
-
-					new MutationObserver(() => chart.setOption(buildOption()))
-						.observe(document.documentElement, {
-							attributes: true,
-							attributeFilter: ["class"],
-						});
-
-					window.addEventListener("resize", () => chart.resize());
-				})
-				.catch(() => {
-					el.innerHTML =
-						'<div class="flex h-full items-center justify-center text-sm text-neutral-400">地图数据加载失败</div>';
-				});
-		}
-	</script>
 </MainGridLayout>
+
+<style>
+	.footprint-map {
+		--prov-bg: #eef2f9;
+		--prov-line: #d3dbeb;
+		--prov-from: #a8bffc;
+		--prov-to: #4b6bff;
+		--prov-hover: #8898c8;
+		height: 480px;
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	.footprint-map :global(svg) {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	.footprint-map :global(.prov) {
+		fill: var(--prov-bg);
+		stroke: var(--prov-line);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+		stroke-linejoin: round;
+		transition: fill 0.15s ease;
+	}
+
+	.footprint-map :global(.prov.is-visited) {
+		fill: color-mix(
+			in oklab,
+			var(--prov-from),
+			var(--prov-to) calc(var(--lv, 1) * 100%)
+		);
+	}
+
+	.footprint-map :global(.prov:hover) {
+		fill: var(--prov-hover);
+	}
+
+	:global(html.dark) .footprint-map {
+		--prov-bg: #242b3d;
+		--prov-line: #3a4257;
+		--prov-from: #3d5ba8;
+		--prov-to: #7d9bff;
+		--prov-hover: #5b78c9;
+	}
+
+	@media (max-width: 768px) {
+		.footprint-map {
+			height: 360px;
+		}
+	}
+</style>
