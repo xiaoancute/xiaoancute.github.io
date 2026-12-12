@@ -142,11 +142,11 @@ const mapSvg = chinaSvg.replace(
 // 访客来源地图：同一个 SVG，按省份访客数着色
 const visitorSvg = chinaSvg.replace(
 	/<path class="prov" data-name="([^"]+)"([^>]*)><title>([^<]*)<\/title><\/path>/g,
-	(full, name: string) => {
+	(full, name: string, rest: string) => {
 		const count = visitorByProvince.get(name) ?? 0;
 		if (!count) return full;
 		const level = maxVisitorCount === 1 ? 1 : (count - 1) / (maxVisitorCount - 1);
-		return `<path class="prov is-visited" data-name="${name}" style="--lv:${level.toFixed(2)}"><title>${name} · ${count} 次访问</title></path>`;
+		return `<path class="prov is-visited" data-name="${name}"${rest} style="--lv:${level.toFixed(2)}"><title>${name} · ${count} 次访问</title></path>`;
 	},
 );
 ---
