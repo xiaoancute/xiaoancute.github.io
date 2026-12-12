@@ -39,6 +39,58 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
+// --- 拼音搜索 ---
+// 构建期生成的 dist/search-pinyin.json：{ url, title, j(全拼连写), s(分词), i(首字母) }
+interface PinyinEntry {
+	url: string;
+	title: string;
+	j: string;
+	s: string;
+	i: string;
+}
+
+let pinyinIndex: PinyinEntry[] | null = null;
+let pinyinLoading: Promise<PinyinEntry[]> | null = null;
+
+const loadPinyinIndex = (): Promise<PinyinEntry[]> => {
+	if (pinyinIndex) return Promise.resolve(pinyinIndex);
+	if (!pinyinLoading) {
+		pinyinLoading = fetch(formatUrl("/search-pinyin.json"))
+			.then((res) => (res.ok ? res.json() : []))
+			.then((data: PinyinEntry[]) => {
+				pinyinIndex = Array.isArray(data) ? data : [];
+				return pinyinIndex;
+			})
+			.catch(() => {
+				pinyinIndex = [];
+				return pinyinIndex;
+			});
+	}
+	return pinyinLoading;
+};
+
+const isAsciiLetters = (value: string) => /^[a-zA-Z]+$/.test(value.replace(/\s+/g, ""));
+
+const pinyinResults = (query: string): SearchResult[] => {
+	if (!pinyinIndex) return [];
+	const q = query.toLowerCase().replace(/\s+/g, "");
+	return pinyinIndex
+		.filter((entry) => {
+			const spaced = entry.s.replace(/\s+/g, "");
+			return (
+				entry.j.startsWith(q) ||
+				spaced.startsWith(q) ||
+				(entry.i.length > 0 && entry.i.startsWith(q))
+			);
+		})
+		.slice(0, 8)
+		.map((entry) => ({
+			url: entry.url,
+			meta: { title: entry.title },
+			excerpt: `拼音匹配 · ${entry.s}`,
+		}));
+};
+
 // --- Core Search Logic ---
 const search = async () => {
 	if (!initialized || !keyword.trim()) {
@@ -49,11 +101,24 @@ const search = async () => {
 
 	try {
 		if (import.meta.env.PROD && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
+			const trimmed = keyword.trim();
+			const pinyinPromise = isAsciiLetters(trimmed)
+				? loadPinyinIndex()
+				: Promise.resolve([]);
+
+			const response = await window.pagefind.search(trimmed);
 			const rawResults = await Promise.all(
 				response.results.map((item) => item.data()),
 			);
-			results = rawResults;
+			await pinyinPromise;
+
+			// 拼音命中排在最前，其余保持 Pagefind 顺序且去重
+			const extra = isAsciiLetters(trimmed) ? pinyinResults(trimmed) : [];
+			const seen = new Set(extra.map((item) => item.url));
+			results = [
+				...extra,
+				...rawResults.filter((item) => !seen.has(item.url)),
+			];
 		} else if (import.meta.env.DEV) {
 			// 开发模式下的模拟结果
 			results = fakeResult.filter(
