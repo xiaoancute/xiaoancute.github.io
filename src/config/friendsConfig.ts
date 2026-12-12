@@ -21,35 +21,9 @@ export const friendsPageConfig: FriendsPageConfig = {
 };
 
 // 友链配置
-export const friendsConfig: FriendLink[] = [
-	{
-		title: "Linuxdo",
-		imgurl: "https://a.favicon.im/linux.do",
-		desc: "真诚、友善、团结、专业。",
-		siteurl: "https://Linux.do",
-		tags: ["Chinese forum"],
-		weight: 10,
-		enabled: false,
-	},
-	{
-		title: "夏夜流萤",
-		imgurl: "https://q1.qlogo.cn/g?b=qq&nk=7618557&s=640",
-		desc: "总有一场相遇，是互相喜欢的！",
-		siteurl: "https://blog.cuteleaf.cn",
-		tags: ["Blog"],
-		weight: 9,
-		enabled: false,
-	},
-	{
-		title: "Firefly Docs",
-		imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
-		desc: "Firefly主题模板文档",
-		siteurl: "https://docs-firefly.cuteleaf.cn",
-		tags: ["Docs"],
-		weight: 8,
-		enabled: false,
-	},
-];
+// 友链示例：
+//   { title: "名字", imgurl: "头像URL", desc: "一句话", siteurl: "https://...", tags: ["Blog"], weight: 10, enabled: true }
+export const friendsConfig: FriendLink[] = [];
 
 // 获取启用的友链并进行排序
 export const getEnabledFriends = (): FriendLink[] => {

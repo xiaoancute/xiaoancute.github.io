@@ -51,18 +51,17 @@ export const siteConfig: SiteConfig = {
 	site_url: "https://xiaoan520.dpdns.org",
 
 	// 站点描述
-	description: "欢迎~",
+	description: "一个普通学生的博客，记录技术折腾、AI 学习与生活碎片。",
 
 	// 站点关键词
 	keywords: [
-		"Firefly",
-		"Fuwari",
-		"Astro",
-		"ACGN",
-		"博客",
-		"技术博客",
-		"静态博客",
 		"xiaoan",
+		"博客",
+		"技术笔记",
+		"ACGN",
+		"AI",
+		"Linux",
+		"游戏",
 	],
 
 	// 主题色
