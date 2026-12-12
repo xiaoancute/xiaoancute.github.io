@@ -5,7 +5,25 @@ import { resolveSiteRoot } from "./site-root";
 
 const siteRoot = resolveSiteRoot();
 const OUT_DIR = path.join(siteRoot, "zh-tw");
-const convert = OpenCC.Converter({ from: "cn", to: "tw" });
+// twp = 台湾正体（含词汇转换：搜索→搜尋、信息→資訊、服务器→伺服器…）
+const baseConvert = OpenCC.Converter({ from: "cn", to: "twp" });
+
+// OpenCC 词表没覆盖、但台湾不这么说的词，手工兜底
+const FIXUPS = [
+	["構建平臺", "建置平台"],
+	["構建", "建置"],
+	["賬號", "帳號"],
+	["郵箱", "信箱"],
+	["站點", "網站"],
+	["打印", "列印"],
+	["文件", "檔案"],
+];
+
+function convert(text) {
+	let out = baseConvert(text);
+	for (const pair of FIXUPS) out = out.split(pair[0]).join(pair[1]);
+	return out;
+}
 
 const SKIP_DIRS = new Set(["zh-tw", "pagefind", "_astro", "assets", "api"]);
 const KEEP_PREFIX = ["/assets", "/_astro", "/pagefind", "/favicon", "/rss", "/atom", "/sitemap", "/zh-tw"];
