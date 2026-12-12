@@ -226,6 +226,34 @@ const logoVariants = await Promise.all(
                             <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                         </button>
                 )}
+                <a
+                    id="lang-switch"
+                    href="/zh-tw/"
+                    class="btn-plain scale-animation rounded-lg h-11 w-11 hidden md:flex items-center justify-center text-sm font-medium active:scale-90"
+                    aria-label="繁體中文"
+                    title="切换到繁体中文"
+                >繁</a>
+                <script is:inline>
+                    (function () {
+                        function update() {
+                            var link = document.getElementById("lang-switch");
+                            if (!link) return;
+                            var path = window.location.pathname;
+                            if (path.indexOf("/zh-tw") === 0) {
+                                var rest = path.slice(6);
+                                link.setAttribute("href", rest || "/");
+                                link.textContent = "简";
+                                link.setAttribute("title", "切换到简体中文");
+                            } else {
+                                link.setAttribute("href", "/zh-tw" + path);
+                                link.textContent = "繁";
+                                link.setAttribute("title", "切换到繁体中文");
+                            }
+                        }
+                        update();
+                        document.addEventListener("swup:contentReplaced", update);
+                    })();
+                </script>
                 {/* @ts-ignore */}
                 <LightDarkSwitch client:load></LightDarkSwitch>
                 <button aria-label="Menu" aria-controls="nav-menu-panel" aria-expanded="false" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 lg:hidden!" id="nav-menu-switch">
