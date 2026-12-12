@@ -19,7 +19,7 @@ const badgeUrl =
 ---
 
 <WidgetLayout id="visits" name="访问统计" showTitle={showTitle} class={className} style={style}>
-	<div class="px-4 pb-3 flex items-center justify-between gap-2">
+	<div class="px-4 pb-2 flex items-center justify-between gap-2">
 		<span class="flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
 			<Icon name="material-symbols:visibility-outline" class="text-base" />
 			累计访问
@@ -33,4 +33,13 @@ const badgeUrl =
 			onerror="this.style.display='none'"
 		/>
 	</div>
+	<a
+		href="https://cloud.umami.is/share/Cm8jDduskNmRUM03"
+		target="_blank"
+		rel="noopener noreferrer"
+		class="mx-4 mb-3 flex items-center justify-center gap-1 rounded-lg bg-black/5 dark:bg-white/10 py-1.5 text-xs text-neutral-500 dark:text-neutral-400 hover:text-(--primary) transition-colors"
+	>
+		<Icon name="material-symbols:map-outline" class="text-sm" />
+		访客地图与详细统计
+	</a>
 </WidgetLayout>
