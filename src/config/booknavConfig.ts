@@ -68,36 +68,6 @@ export const booknavConfig: BooknavGroup[] = [
 		],
 	},
 	{
-		id: "opensource",
-		name: "项目",
-		icon: "material-symbols:code-rounded",
-		desc: "好用的开源项目",
-		weight: 90,
-		items: [
-			{
-				title: "voxy-neoforge",
-				url: "https://github.com/xiaoancute/voxy-neoforge",
-				desc: "NeoForge 1.21.1 的 Voxy 移植",
-				icon: "fa7-brands:github",
-				weight: 10,
-			},
-			{
-				title: "laoxiang",
-				url: "https://github.com/xiaoancute/laoxiang",
-				desc: "服务端 Minecraft 模组",
-				icon: "fa7-brands:github",
-				weight: 9,
-			},
-			{
-				title: "fxxk_tg_ads",
-				url: "https://github.com/xiaoancute/fxxk_tg_ads",
-				desc: "Telegram 广告关键词过滤",
-				icon: "fa7-brands:github",
-				weight: 8,
-			},
-		],
-	},
-	{
 		id: "design",
 		name: "设计",
 		icon: "material-symbols:palette-outline-rounded",
