@@ -1,0 +1,100 @@
+{
+	"updatedAt": "2026-12-12",
+	"regions": [
+		{
+			"country": "US",
+			"x": "US-IA",
+			"y": 4
+		},
+		{
+			"country": "US",
+			"x": "US-NY",
+			"y": 3
+		},
+		{
+			"country": "US",
+			"x": "US-CA",
+			"y": 2
+		},
+		{
+			"country": "US",
+			"x": "US-VA",
+			"y": 2
+		},
+		{
+			"country": "CN",
+			"x": "CN-GD",
+			"y": 2
+		},
+		{
+			"country": "US",
+			"x": "US-TX",
+			"y": 1
+		},
+		{
+			"country": "JP",
+			"x": "JP-13",
+			"y": 1
+		},
+		{
+			"country": "US",
+			"x": "US-AZ",
+			"y": 1
+		},
+		{
+			"country": "VN",
+			"x": "VN-SG",
+			"y": 1
+		},
+		{
+			"country": "DE",
+			"x": "DE-SN",
+			"y": 1
+		},
+		{
+			"country": "FI",
+			"x": "FI-18",
+			"y": 1
+		},
+		{
+			"country": "US",
+			"x": "US-WA",
+			"y": 1
+		},
+		{
+			"country": "US",
+			"x": "US-IL",
+			"y": 1
+		}
+	],
+	"countries": [
+		{
+			"x": "CN",
+			"y": 15
+		},
+		{
+			"x": "US",
+			"y": 15
+		},
+		{
+			"x": "HK",
+			"y": 11
+		},
+		{
+			"x": "DE",
+			"y": 1
+		},
+		{
+			"x": "JP",
+			"y": 1
+		},
+		{
+			"x": "VN",
+			"y": 1
+		},
+		{
+			"x": "FI",
+			"y": 1
+		}
+	]
+}

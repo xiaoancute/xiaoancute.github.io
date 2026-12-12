@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { footprintConfig } from "@/config/footprintConfig";
 import chinaSvg from "@/assets/maps/china.svg?raw";
+import visitorData from "@/constants/visitor-regions.json";
 import "@/styles/pages/common.css";
 
 const { title, description, provinces } = footprintConfig;
@@ -41,8 +42,79 @@ if (unknown.length > 0) {
 	);
 }
 
+// ---- 访客来源（Umami 地区数据快照） ----
+const CN_PROVINCE: Record<string, string> = {
+	BJ: "北京市",
+	TJ: "天津市",
+	HE: "河北省",
+	SX: "山西省",
+	NM: "内蒙古自治区",
+	LN: "辽宁省",
+	JL: "吉林省",
+	HL: "黑龙江省",
+	SH: "上海市",
+	JS: "江苏省",
+	ZJ: "浙江省",
+	AH: "安徽省",
+	FJ: "福建省",
+	JX: "江西省",
+	SD: "山东省",
+	HA: "河南省",
+	HB: "湖北省",
+	HN: "湖南省",
+	GD: "广东省",
+	GX: "广西壮族自治区",
+	HI: "海南省",
+	CQ: "重庆市",
+	SC: "四川省",
+	GZ: "贵州省",
+	YN: "云南省",
+	XZ: "西藏自治区",
+	SN: "陕西省",
+	GS: "甘肃省",
+	QH: "青海省",
+	NX: "宁夏回族自治区",
+	XJ: "新疆维吾尔自治区",
+	TW: "台湾省",
+	HK: "香港特别行政区",
+	MO: "澳门特别行政区",
+};
+const COUNTRY_NAME: Record<string, string> = {
+	CN: "中国大陆",
+	HK: "香港",
+	TW: "台湾",
+	US: "美国",
+	JP: "日本",
+	DE: "德国",
+	VN: "越南",
+	FI: "芬兰",
+	SG: "新加坡",
+	GB: "英国",
+	KR: "韩国",
+	CA: "加拿大",
+	AU: "澳大利亚",
+	RU: "俄罗斯",
+};
+
+const visitorByProvince = new Map<string, number>();
+for (const row of visitorData.regions) {
+	if (row.country !== "CN") continue;
+	const name = CN_PROVINCE[row.x.replace("CN-", "")];
+	if (!name) continue;
+	visitorByProvince.set(name, (visitorByProvince.get(name) ?? 0) + row.y);
+}
+
+const cnVisitorTotal = [...visitorByProvince.values()].reduce((a, b) => a + b, 0);
+const overseas = visitorData.countries
+	.filter((c) => c.x !== "CN")
+	.map((c) => ({ name: COUNTRY_NAME[c.x] ?? c.x, count: c.y }))
+	.sort((a, b) => b.count - a.count);
+const overseasTotal = overseas.reduce((sum, c) => sum + c.count, 0);
+const visitorUpdatedAt = visitorData.updatedAt;
+
 const byName = new Map(provinces.map((p) => [p.name, p]));
 const maxVisits = Math.max(1, ...provinces.map((p) => Math.max(1, p.trips.length)));
+const maxVisitorCount = Math.max(1, ...visitorByProvince.values());
 
 // 把到访省份标记进静态 SVG（构建时完成，运行时零脚本）
 const mapSvg = chinaSvg.replace(
@@ -64,6 +136,17 @@ const mapSvg = chinaSvg.replace(
 			: "已打卡";
 		const tip = `${name}（${visits} 次）\n${detail}`;
 		return `<path class="prov is-visited" data-name="${name}"${rest} style="--lv:${level.toFixed(2)}"><title>${tip}</title></path>`;
+	},
+);
+
+// 访客来源地图：同一个 SVG，按省份访客数着色
+const visitorSvg = chinaSvg.replace(
+	/<path class="prov" data-name="([^"]+)"([^>]*)><title>([^<]*)<\/title><\/path>/g,
+	(full, name: string) => {
+		const count = visitorByProvince.get(name) ?? 0;
+		if (!count) return full;
+		const level = maxVisitorCount === 1 ? 1 : (count - 1) / (maxVisitorCount - 1);
+		return `<path class="prov is-visited" data-name="${name}" style="--lv:${level.toFixed(2)}"><title>${name} · ${count} 次访问</title></path>`;
 	},
 );
 ---
@@ -159,6 +242,41 @@ const mapSvg = chinaSvg.replace(
 				))}
 			</div>
 		)}
+
+		<!-- 访客来源 -->
+		<div class="card-base p-3 sm:p-4">
+			<div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-3">
+				<div class="flex items-center gap-2">
+					<Icon name="material-symbols:public" class="text-xl text-(--primary)" />
+					<h2 class="font-bold text-lg">访客来源</h2>
+				</div>
+				<span class="text-xs text-neutral-500">
+					数据来自 Umami · 截止 {visitorUpdatedAt}
+				</span>
+			</div>
+			<div class="footprint-map" set:html={visitorSvg} />
+			<div class="px-1 pt-3 text-sm text-neutral-600 dark:text-neutral-400">
+				{cnVisitorTotal > 0 ? (
+					<p>
+						来自中国大陆的访问：
+						<span class="text-neutral-800 dark:text-neutral-200 font-medium">
+							{[...visitorByProvince.entries()]
+								.sort((a, b) => b[1] - a[1])
+								.map(([name, n]) => name.replace(/(省|市|自治区|特别行政区)$/, "") + " " + n)
+								.join(" · ")}
+						</span>
+					</p>
+				) : (
+					<p class="text-neutral-500">还没有来自中国大陆的访问记录。</p>
+				)}
+				<p class="mt-1">
+					境外访客 {overseasTotal} 次：
+					<span class="text-neutral-800 dark:text-neutral-200 font-medium">
+						{overseas.map((c) => c.name + " " + c.count).join(" · ")}
+					</span>
+				</p>
+			</div>
+		</div>
 	</section>
 </MainGridLayout>
 
@@ -174,19 +292,17 @@ const mapSvg = chinaSvg.replace(
 		--prov-from: #a8bffc;
 		--prov-to: #4b6bff;
 		--prov-hover: #8898c8;
-		/* 按地图比例定高，不拉伸出大片空白 */
+		/* 高度由 SVG 自身比例决定，避免缩放/裁切 */
 		width: 100%;
 		max-width: 760px;
 		margin: 0 auto;
-		height: auto;
-		aspect-ratio: 1.336;
 		border-radius: 12px;
 		overflow: hidden;
 	}
 
 	.footprint-map :global(svg) {
 		width: 100%;
-		height: 100%;
+		height: auto;
 		display: block;
 	}
 
