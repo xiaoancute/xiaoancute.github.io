@@ -53,7 +53,10 @@ function formatNumber(num: number): string {
 	return num.toLocaleString();
 }
 
-// 获取「最后活动」时间：取每篇文章 published 与 updated 中较新的那个，再从全站所有文章里取最大值。这样新发文章和修改老文章都会刷新该字段。
+// 「最后活动」取两个来源的较大值：
+// 1. 文章 published / updated 的最新时间（改文章算活动）
+// 2. 站点仓库最近一次 git commit（改配置、换壁纸、修样式也算活动）
+import lastCommit from "@/constants/last-commit.json";
 const getActivityDate = (post: (typeof posts)[number]): Date => {
 	const { published, updated } = post.data;
 	if (updated && updated > published) return updated;
@@ -66,7 +69,12 @@ const lastActivityDate = posts.reduce<Date | null>((latest, post) => {
 	return latest;
 }, null);
 
-const lastPostDate = lastActivityDate ? lastActivityDate.toISOString() : null;
+const commitDate = lastCommit?.date ? new Date(lastCommit.date) : null;
+const latestActivity =
+	commitDate && (!lastActivityDate || commitDate > lastActivityDate)
+		? commitDate
+		: lastActivityDate;
+const lastPostDate = latestActivity ? latestActivity.toISOString() : null;
 
 const todayText = i18n(I18nKey.today);
 
