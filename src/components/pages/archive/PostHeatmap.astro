@@ -1,0 +1,194 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { isDateOnly } from "@/utils/date-utils";
+
+// 发文热力图：构建期按发布时间聚合，纯静态渲染，无客户端脚本
+const WEEKS = 26;
+const DAY_MS = 86400000;
+
+const posts = await getSortedPostsList();
+const timezone = siteConfig.timezone || undefined;
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	timeZone: timezone,
+});
+
+function toKey(date: Date): string {
+	if (isDateOnly(date)) {
+		const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+		const d = String(date.getUTCDate()).padStart(2, "0");
+		return `${date.getUTCFullYear()}-${m}-${d}`;
+	}
+	return dayFormatter.format(date);
+}
+
+const counts = new Map<string, number>();
+for (const post of posts) {
+	const key = toKey(post.data.published);
+	counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+// 以今天所在的周为最后一列，向前推 WEEKS 周（周一为一周起点）
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const thisMonday = new Date(today.getTime() - ((today.getDay() + 6) % 7) * DAY_MS);
+const start = new Date(thisMonday.getTime() - (WEEKS - 1) * 7 * DAY_MS);
+
+const weeks: {
+	days: { key: string; count: number; label: string }[];
+	monthLabel: string;
+}[] = [];
+const monthFormatter = new Intl.DateTimeFormat("zh-CN", { month: "short" });
+
+let cursor = new Date(start);
+let prevMonth = -1;
+for (let w = 0; w < WEEKS; w++) {
+	const days: { key: string; count: number; label: string }[] = [];
+	for (let d = 0; d < 7; d++) {
+		const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+		const count = counts.get(key) ?? 0;
+		days.push({ key, count, label: `${key} · ${count} 篇` });
+		cursor = new Date(cursor.getTime() + DAY_MS);
+	}
+	const month = new Date(days[0].key).getMonth();
+	weeks.push({
+		days,
+		monthLabel: month !== prevMonth ? monthFormatter.format(new Date(days[0].key)) : "",
+	});
+	prevMonth = month;
+}
+
+const total = posts.length;
+const maxCount = Math.max(1, ...counts.values());
+const level = (count: number) => (count === 0 ? 0 : count >= 3 ? 3 : count);
+const WEEKDAY_LABELS = ["一", "", "三", "", "五", "", ""];
+---
+
+<div class="card-base px-6 py-5">
+	<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+		<div class="flex items-center gap-2">
+			<Icon name="material-symbols:calendar-month" class="text-xl text-(--primary)" />
+			<h2 class="font-bold text-lg">发文热力图</h2>
+			<span class="text-sm text-neutral-500">近 {WEEKS} 周 · 共 {total} 篇</span>
+		</div>
+		<div class="flex items-center gap-1.5 text-xs text-neutral-500">
+			<span>少</span>
+			<span class="hm-cell lv0" />
+			<span class="hm-cell lv1" />
+			<span class="hm-cell lv2" />
+			<span class="hm-cell lv3" />
+			<span>多</span>
+		</div>
+	</div>
+
+	<div class="hm-scroll">
+		<div class="hm-grid">
+			<div class="hm-weekdays">
+				{WEEKDAY_LABELS.map((label) => <span>{label}</span>)}
+			</div>
+			<div class="hm-weeks">
+				{weeks.map((week) => (
+					<div class="hm-week">
+						<span class="hm-month">{week.monthLabel}</span>
+						{week.days.map((day) => (
+							<span
+								class={`hm-cell lv${level(day.count)}`}
+								title={day.label}
+							/>
+						))}
+					</div>
+				))}
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.hm-scroll {
+		overflow-x: auto;
+		padding-bottom: 4px;
+	}
+
+	.hm-grid {
+		display: flex;
+		gap: 6px;
+		align-items: flex-start;
+		justify-content: center;
+		min-width: max-content;
+	}
+
+	.hm-weekdays {
+		display: grid;
+		grid-template-rows: repeat(7, 12px);
+		gap: 3px;
+		padding-top: 18px;
+		font-size: 10px;
+		line-height: 12px;
+		color: var(--content-meta);
+		text-align: right;
+		flex: 0 0 auto;
+	}
+
+	.hm-weeks {
+		display: flex;
+		gap: 3px;
+		padding-right: 26px; /* 给最后一列伸出去的月份标签留位置 */
+	}
+
+	.hm-week {
+		display: grid;
+		grid-template-rows: 15px repeat(7, 12px);
+		gap: 3px;
+		flex: 0 0 auto;
+	}
+
+	.hm-month {
+		font-size: 10px;
+		line-height: 15px;
+		color: var(--content-meta);
+		white-space: nowrap;
+	}
+
+	.hm-cell {
+		width: 12px;
+		height: 12px;
+		border-radius: 3px;
+		display: block;
+		background: var(--hm-0);
+		transition: transform 0.12s ease;
+	}
+
+	.hm-cell:hover {
+		transform: scale(1.25);
+	}
+
+	.hm-cell.lv1 {
+		background: var(--hm-1);
+	}
+
+	.hm-cell.lv2 {
+		background: var(--hm-2);
+	}
+
+	.hm-cell.lv3 {
+		background: var(--hm-3);
+	}
+
+	:global(html) {
+		--hm-0: rgb(0 0 0 / 6%);
+		--hm-1: color-mix(in oklab, var(--primary) 25%, transparent);
+		--hm-2: color-mix(in oklab, var(--primary) 55%, transparent);
+		--hm-3: var(--primary);
+	}
+
+	:global(html.dark) {
+		--hm-0: rgb(255 255 255 / 8%);
+		--hm-1: color-mix(in oklab, var(--primary) 30%, transparent);
+		--hm-2: color-mix(in oklab, var(--primary) 60%, transparent);
+		--hm-3: var(--primary);
+	}
+</style>
