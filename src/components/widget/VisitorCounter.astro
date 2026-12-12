@@ -1,0 +1,36 @@
+---
+import { Icon } from "astro-icon/components";
+import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import type { WidgetComponentConfig } from "@/types/config";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widgetConfig?: WidgetComponentConfig;
+}
+
+const { class: className, style, widgetConfig } = Astro.props;
+const showTitle = widgetConfig?.showTitle !== false;
+
+// 计数服务：visitor-badge（按 page_id 累加，无需注册，国内可访问）
+const badgeUrl =
+	"https://visitor-badge.laobi.icu/badge?page_id=xiaoan520.dpdns.org" +
+	"&left_text=%E8%AE%BF%E9%97%AE&left_color=%236b7280&right_color=%231f9cff";
+---
+
+<WidgetLayout id="visits" name="访问统计" showTitle={showTitle} class={className} style={style}>
+	<div class="px-4 pb-3 flex items-center justify-between gap-2">
+		<span class="flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+			<Icon name="material-symbols:visibility-outline" class="text-base" />
+			累计访问
+		</span>
+		<img
+			src={badgeUrl}
+			alt="站点累计访问量"
+			class="h-5 w-auto"
+			loading="lazy"
+			decoding="async"
+			onerror="this.style.display='none'"
+		/>
+	</div>
+</WidgetLayout>

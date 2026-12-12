@@ -162,6 +162,20 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			},
 		},
 		{
+			// 组件类型：每日一言
+			type: "hitokoto",
+			enable: true,
+			position: "sticky",
+			showOnPostPage: true,
+		},
+		{
+			// 组件类型：访客统计（不蒜子）
+			type: "visits",
+			enable: true,
+			position: "sticky",
+			showOnPostPage: true,
+		},
+		{
 			// 组件类型：侧边栏目录组件（只在文章详情页显示）
 			type: "sidebarToc",
 			// 是否启用该组件
